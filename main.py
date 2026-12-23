@@ -1,10 +1,15 @@
+import torch
+import logging
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, Response, HTTPException
 from diffusers.pipelines.auto_pipeline import AutoPipelineForText2Image
 from Schemas.schemas import ImageGenerationRequest
-import torch
 from Services.image_generation_service import ImageGenerationService
 from threading import Lock
+
+logging.basicConfig(level=logging.INFO)
+
+logger = logging.getLogger(__name__)
 
 
 
@@ -36,11 +41,19 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 
 
-@app.get("/health", status_code=200)
-def health_check():
+@app.get("/health/live")
+def liveness():
     return {
         "status": "healthy"
     }
+
+@app.get("/helth/ready")
+def readiness(request: Request):
+    service = getattr(request.app.state, "Image_service", None)
+
+    if service is None:
+        raise HTTPException(status_code=503, detail="Image generation service is unavialable")
+
 
 @app.post("/images/generate")
 def generate(body: ImageGenerationRequest, request: Request):
@@ -51,12 +64,22 @@ def generate(body: ImageGenerationRequest, request: Request):
     if not lock.acquire(blocking=False):
         raise HTTPException(status_code=503, detail="Image generation is busy. Try again later.")
 
+    return {"status": "ready"}
+
     try:
+        logger.info("Image generation started")
+
         image_bytes = service.generate(body)
+
+        logger.info("Image generation completed")
 
         return Response(
             content=image_bytes,
             media_type="image/png"
         )
+    except Exception:
+        logger.exception("Image generation failed")
+        raise HTTPException(status_code=500, detail="Failed to generate image")
+
     finally:
         lock.release()
