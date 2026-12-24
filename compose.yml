@@ -1,0 +1,19 @@
+services:
+  api:
+    build: .
+    image: images-generator:1.0
+    container_name: ig-api
+
+    ports:
+      -"127.0.0.1:8000:8000"
+
+    volumes:
+      - /root/.cache/huggingface/hub:/root/.cache/huggingface/hub
+
+    environment:
+      HF_HUB_OFFLINE: "1"
+
+    restart: unless-stopped
+  
+  volumes:
+    huggingface-cache:
