@@ -54,6 +54,8 @@ def readiness(request: Request):
     if service is None:
         raise HTTPException(status_code=503, detail="Image generation service is unavialable")
 
+    return {"status": "ready"}
+
 
 @app.post("/images/generate")
 def generate(body: ImageGenerationRequest, request: Request):
@@ -63,8 +65,6 @@ def generate(body: ImageGenerationRequest, request: Request):
 
     if not lock.acquire(blocking=False):
         raise HTTPException(status_code=503, detail="Image generation is busy. Try again later.")
-
-    return {"status": "ready"}
 
     try:
         logger.info("Image generation started")
