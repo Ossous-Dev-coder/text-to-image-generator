@@ -9,8 +9,8 @@ class ImageGenerationService:
         image = self.pipeline(
             prompt=request.prompt,
             width=request.width,
-            heigth=request.height,
-            num_interface_steps=request.steps,
+            height=request.height,
+            num_inference_steps=request.steps,
             guidance_scale=0.0
         ).images[0]
 

@@ -47,12 +47,12 @@ def liveness():
         "status": "healthy"
     }
 
-@app.get("/helth/ready")
+@app.get("/health/ready")
 def readiness(request: Request):
-    service = getattr(request.app.state, "Image_service", None)
+    service = getattr(request.app.state, "image_service", None)
 
     if service is None:
-        raise HTTPException(status_code=503, detail="Image generation service is unavialable")
+        raise HTTPException(status_code=503, detail="Image generation service is unavailable")
 
     return {"status": "ready"}
 
@@ -60,7 +60,11 @@ def readiness(request: Request):
 @app.post("/images/generate")
 def generate(body: ImageGenerationRequest, request: Request):
 
-    service = request.app.state.image_service
+    service = getattr(request.app.state, "image_service", None)
+
+    if service is None:
+        raise HTTPException(status_code=503, detail="Image generation service is unavailable")
+    
     lock = request.app.state.generation_lock
 
     if not lock.acquire(blocking=False):

@@ -1,1 +1,7 @@
-fastapi
+fastapi[standard]
+pydantic>=2
+diffusers
+transformers
+accelerate
+safetensors
+pillow

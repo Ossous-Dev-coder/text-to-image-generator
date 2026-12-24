@@ -9,4 +9,4 @@ class ImageGenerationRequest(BaseModel):
     prompt: str = Field(min_length=3, max_length=500)
     width: int = Field(default=512, ge=256, le=512, multiple_of=8)
     height: int = Field(default=512, ge=256, le=512, multiple_of=8)
-    steps: int = Field(default=2, ge=2, le=4)
+    steps: int = Field(default=2, ge=1, le=4)
