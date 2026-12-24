@@ -1,4 +1,4 @@
-# Images Generator
+# text-to-image-generator
 
 Generate a PNG from a text prompt with a local FastAPI server. The API runs [SD-Turbo](https://huggingface.co/stabilityai/sd-turbo) on the CPU using PyTorch and Hugging Face Diffusers. No GPU is required.
 
