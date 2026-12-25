@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
 
-    print("Loading model...")
+    logger.info("Loading model...")
 
     app.state.pipeline = AutoPipelineForText2Image.from_pretrained(
         "stabilityai/sd-turbo",
@@ -26,7 +26,7 @@ async def lifespan(app: FastAPI):
         low_cpu_mem_usage=True
     ).to("cpu")
 
-    print("Model loaded successfully")
+    logger.info("Model loaded successfully")
 
     app.state.generation_lock = Lock()
     app.state.image_service = ImageGenerationService(app.state.pipeline)
@@ -35,7 +35,7 @@ async def lifespan(app: FastAPI):
 
     del app.state.image_service
     del app.state.pipeline
-    print("Model unloaded")
+    logger.info("Model unloaded")
 
 
 app = FastAPI(lifespan=lifespan)
