@@ -16,11 +16,13 @@ def measure(generate, iterations, memory_monitor):
     thread = threading.Thread(target=memory_monitor, args=(thread_event, memory_samples))
     thread.start()
     try:
+        cpu_start = time.process_time()
         for i in range(iterations):
             start = time.perf_counter()
             generate()
             end = time.perf_counter()
             execution_times.append(end-start)
+        cpu_elapsed_time = time.process_time() - cpu_start
     finally:
         thread_event.set()
         thread.join()
@@ -31,7 +33,8 @@ def measure(generate, iterations, memory_monitor):
         "average execution time": statistics.mean(execution_times),
         "median execution time": statistics.median(execution_times),
         "maximum execution time": max(execution_times),
-        "peak_memory_mib": max(memory_samples)
+        "peak_memory_mib": max(memory_samples),
+        "cpu_time_seconds": cpu_elapsed_time,
     }
 
 def get_memory_usage():
